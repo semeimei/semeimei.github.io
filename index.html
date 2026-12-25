@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云间听海 · SEMEIMEI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101632;color:#fff9eb;font-family:SimSun,serif}canvas{position:fixed;inset:0;width:100%;height:100%}
+header,footer{position:fixed;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;font:12px Georgia;letter-spacing:.24em}header{top:5%}footer{bottom:4%;opacity:.8;font-size:10px}b{font-weight:400;display:flex;align-items:center;gap:12px}i{display:inline-block;width:24px;height:24px;border-radius:50%;box-shadow:inset 6px -3px #ffe7ba;transform:rotate(-18deg)}
+main{position:fixed;top:27%;width:100%;text-align:center;text-shadow:0 2px 20px #27194077}h1{font:normal min(8vw,10vh,98px)/1.22 SimSun,serif;letter-spacing:.22em;margin:0;padding-left:.22em}p{font-size:clamp(14px,1.35vw,20px);letter-spacing:.22em;margin:2.3vh 0 4.6vh}a{display:inline-flex;gap:26px;align-items:center;padding:0 30px;height:clamp(44px,6.6vh,58px);background:#fff3dd;color:#332739;border-radius:40px;text-decoration:none;text-shadow:none;letter-spacing:.18em;box-shadow:0 5px 35px #ffcc9955;transition:.3s}a:hover,a:focus-visible{transform:translateY(-3px);background:white}
+@media(max-width:650px){h1{font-size:13vw}header,footer{font-size:10px}main{top:29%}}
+</style>
+<canvas aria-hidden="true"></canvas>
+<header><b><i></i>SEMEIMEI</b><span>暮 色 集</span></header>
+<main><h1>云间听海</h1><p>潮声渐近，落日沉入海面</p><a href="https://m.langtizi.sbs/">进入网站 <svg width="26" height="14" viewBox="0 0 26 14"><path d="M0 7H25L18 1M25 7L18 13" fill="none" stroke="currentColor"/></svg></a></main>
+<footer><span>02 / 02</span><span>✧　 AFTERGLOW</span></footer>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d')
+function paint(){
+let w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio,2),s=Math.min(w,h),x=w/2,y=h*.165,r=s*.046,L=h*.716,seed=123
+let R=()=> (seed=seed*16807%2147483647)/2147483647
+c.width=w*d;c.height=h*d;g.scale(d,d)
+function grad(a,b,colors){let v=g.createLinearGradient(0,a,0,b);colors.forEach((q,i)=>v.addColorStop(i/(colors.length-1),q));return v}
+function dot(a,b,k,color){g.fillStyle=color;g.beginPath();g.arc(a,b,k,0,7);g.fill()}
+function line(a,b,u,v,color,k=1){g.strokeStyle=color;g.lineWidth=k;g.beginPath();g.moveTo(a,b);g.lineTo(u,v);g.stroke()}
+g.fillStyle=grad(0,L,['#102c45','#295970','#658998','#dd9585','#ffd59e']);g.fillRect(0,0,w,L+2)
+for(let i=0;i<w*h/800;i++){let a=R()*w,b=R()**1.6*L,k=R()**4*1.3+.2;dot(a,b,k,'rgba(255,248,220,'+R()+')');if(k>1.45){line(a-4,b,a+4,b,'#fffbde80',.55);line(a,b-5,a,b+5,'#fffbde80',.55)}}
+for(let i=0;i<95;i++){let a=R()*w,b=h*(.44+R()*.27);line(a,b,a+R()*w*.17,b,'#fff1c322',R()*2)}
+let glow=g.createRadialGradient(x,y,0,x,y,r*3.7);glow.addColorStop(0,'#ffdf9c99');glow.addColorStop(1,'#ffe7ad00');dot(x,y,r*3.7,glow);dot(x,y,r,'#fff1cf')
+let colors=['#9a7e83','#576782','#354e66','#16354a','#121934']
+function pine(a,b,k){line(a,b,a,b-k,'#101630');for(let j=0;j<80;j++){let z=R();line(a,b-k+z*k,a+(R()-.5)*k*z*.56,b-k+z*k+k*.09,'#101630',1.6)}}
+colors.forEach((col,j)=>{
+let base=L+j*1.7,noise=0
+for(let a=0;a<w;a++){let u=Math.abs(a/x-1);noise=noise*.95+R()*2-1
+let b=base-h*Math.max(0,.09-j*.024+u*(.22+j*.012)+.046*Math.sin(a/w*18+j*4)+.014*Math.sin(a/w*49+j)+.006*Math.sin(a/w*130)+noise*.002)
+if(j>1&&u<.35+j*.045) b=Math.min(base,b+h*(.35+j*.045-u)*1.7)
+if(b<base){g.fillStyle=col;g.fillRect(a,b,1,base-b+1);if(j===4&&R()<.18)pine(a,b+4,(.01+R()**3*.1)*h*u)}
+}})
+g.fillStyle=grad(L,h,['#e59b98','#537c89','#254658','#101632']);g.fillRect(0,L,w,h-L)
+g.save();g.beginPath();g.rect(0,L,w,h-L);g.clip();g.translate(0,2*L);g.scale(1,-1);g.globalAlpha=.55;g.drawImage(c,0,0,w,h);g.restore()
+for(let i=0;i<w*3;i++){let z=R(),b=L+z*(h-L),a=R()*w;line(a,b,a+R()*30,b,R()<.5?'#13132d33':'#ffdeca26',R()*1.8)}
+for(let i=0;i<500;i++){let z=R(),a=x+(R()-.5)*s*(.04+z*.42)*R(),b=L+z*(h-L);line(a,b,a+R()*s*.036,b,'rgba(255,226,168,'+(1-z)*R()+')',1.4)}
+for(let side of [0,1])for(let a=0;a<w*.3;a++){let u=1-a/(w*.3),b=h*(1-.17*u*u)+R()*4,A=side?w-a:a;g.fillStyle='#090e24';g.fillRect(A,b,2,h-b);if(R()<.2)pine(A,b+2,h*u*(.06+R()*.25))}
+}
+paint();addEventListener('resize',paint)
+</script></html>
